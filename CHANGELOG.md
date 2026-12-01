@@ -2,6 +2,12 @@
 
 All notable changes to Marin QR are documented here.
 
+## Unreleased
+
+### Changed
+
+- App Shell 2.11.1: the page no longer jumps as it loads. The status line is written in the page so its messages stay visible.
+
 ## 0.2.2 - 2026-10-20
 
 ### Added
