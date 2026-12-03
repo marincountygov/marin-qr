@@ -75,9 +75,10 @@ required by Playwright for your operating system. If an import still reports a
 NumPy ABI mismatch, delete **only the newly created `.venv`** and recreate it;
 do not downgrade or replace packages in your shared Python installation.
 
-The workflow `.github/workflows/browser-tests.yml` runs these checks on a
-separate Ubuntu 24.04 runner with Python 3.13, a fresh dependency installation,
-Playwright Chromium, and ZBar. It runs on pushes to `main`, pull requests,
+The workflow `.github/workflows/browser-tests.yml` runs these checks in
+Playwright's Ubuntu 24.04 container, which already has Chromium, with Python
+3.13, a fresh dependency installation, and ZBar. The container tag must match
+the pinned `playwright` version. It runs on pushes to `main`, pull requests,
 and manual dispatch. It executes `--browser`, not just the in-memory fixture,
 so a failed HTTP or CSP check remains visible. The full workflow needs GitHub
 Actions access and a runner with package-download access.
