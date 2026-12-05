@@ -139,14 +139,14 @@ def wait_for_final(page, expected: str | None = None) -> str:
         page.wait_for_function(
             "() => document.querySelector('#qr-canvas')?.dataset.qrReady === 'true' "
             "&& !document.querySelector('#download-png')?.disabled "
-            "&& !document.querySelector('#download-svg')?.disabled"
+            "&& document.querySelector('#qr-image-actions')?.dataset.rendered === 'true'"
         )
     else:
         page.wait_for_function(
             "expected => document.querySelector('#qr-canvas')?.dataset.qrReady === 'true' "
             "&& document.querySelector('#final-url')?.textContent === expected "
             "&& !document.querySelector('#download-png')?.disabled "
-            "&& !document.querySelector('#download-svg')?.disabled",
+            "&& document.querySelector('#qr-image-actions')?.dataset.rendered === 'true'",
             arg=expected,
         )
     value = page.locator("#final-url").text_content()
@@ -244,7 +244,7 @@ def verify_destination_modes(context) -> None:
             require(decode_qr(canvas_png(page)) == outside,
                     "Unrestricted QR does not encode the entered HTTPS link")
             with page.expect_download() as download_info:
-                page.locator("#download-svg").click()
+                page.locator('#qr-image-actions [data-marin-action="download"]').click()
             with tempfile.TemporaryDirectory() as folder:
                 filename = Path(folder) / "outside.svg"
                 download_info.value.save_as(filename)
@@ -352,8 +352,7 @@ def run(screenshots: Path | None = None) -> None:
 
             require(page.locator("#preview-empty").is_visible(), "Initial empty preview is missing")
             require(page.locator("#preview-ready").is_hidden(), "Preview starts ready without a link")
-            for selector in ("#download-png", "#download-svg", "#copy-png", "#copy-url"):
-                require(page.locator(selector).is_disabled(), f"{selector} starts enabled")
+            require(page.locator("#download-png").is_disabled(), "#download-png starts enabled")
             require(page.locator(".qr-parameter-row").count() == 1, "Expected one starter tracking row")
             starter = page.locator(".qr-parameter-row").first
             require(starter.locator(".qr-parameter-picker__trigger").get_attribute("data-value")
@@ -391,7 +390,7 @@ def run(screenshots: Path | None = None) -> None:
             require(decode_qr(opaque_png) == base_link, "Base QR payload differs from the final link")
 
             with page.expect_download() as download_info:
-                page.locator("#download-svg").click()
+                page.locator('#qr-image-actions [data-marin-action="download"]').click()
             download = download_info.value
             require(download.suggested_filename == "marin-qr.svg", "SVG download name differs")
             with tempfile.TemporaryDirectory() as temp_dir:
@@ -414,7 +413,7 @@ def run(screenshots: Path | None = None) -> None:
                     "Transparent QR payload differs from the final link")
 
             with page.expect_download() as download_info:
-                page.locator("#download-svg").click()
+                page.locator('#qr-image-actions [data-marin-action="download"]').click()
             download = download_info.value
             with tempfile.TemporaryDirectory() as temp_dir:
                 path = Path(temp_dir) / "marin-qr-transparent.svg"
@@ -616,7 +615,7 @@ def run(screenshots: Path | None = None) -> None:
                     "Long QR with wide center image could not be decoded")
 
             with page.expect_download() as download_info:
-                page.locator("#download-svg").click()
+                page.locator('#qr-image-actions [data-marin-action="download"]').click()
             download = download_info.value
             with tempfile.TemporaryDirectory() as temp_dir:
                 path = Path(temp_dir) / "marin-qr-logo.svg"
@@ -648,11 +647,15 @@ def run(screenshots: Path | None = None) -> None:
                 }
               });
             }""")
-            page.locator("#copy-png").click()
-            page.wait_for_function("() => document.querySelector('#app-status-message').textContent === 'PNG copied.'")
+            page.locator('#qr-image-actions [data-marin-action="copy"]').click()
+            page.wait_for_function("() => document.querySelector('#qr-image-actions .action-status')?.textContent === 'Image of the QR code copied.'")
             require(page.evaluate("window.__copiedItems?.length") == 1, "PNG clipboard write was not called")
-            page.locator("#copy-url").click()
-            page.wait_for_function("() => window.__copiedText !== null")
+            page.evaluate("""() => {
+              window.__copiedText = null;
+              window.addEventListener('copy', event => { window.__copiedText = event.clipboardData?.getData('text/plain') ?? null; });
+            }""")
+            page.locator('#final-url-actions [data-marin-action="copy"]').click()
+            page.wait_for_function("() => document.querySelector('#final-url-actions .action-status')?.textContent === 'Copied the final link as text.'")
             require(page.evaluate("window.__copiedText") == long_final, "Copied link differs")
 
             with page.expect_download() as download_info:
@@ -735,5 +738,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        print(f"ERROR: {error}", file=sys.stderr)
+        import traceback; traceback.print_exc(); print(f"ERROR: {error}", file=sys.stderr)
         raise SystemExit(1)
