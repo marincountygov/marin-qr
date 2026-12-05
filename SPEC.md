@@ -165,10 +165,11 @@ Placeholder text is never serialized into the URL.
 
 - Download creates `marin-qr.png` from the rendered canvas.
 - The PNG preserves alpha transparency when the background option is selected.
-- Copy PNG uses the Async Clipboard API and `ClipboardItem` when supported in a secure context.
+- Copy image is the App Shell's action button (`<marin-actions context="image">`); the app gives it the rendered PNG.
 - PNG copy uses the same background choice as the preview and download.
-- When PNG copy is unavailable or fails, the app tells the user to download the PNG.
-- Copy link uses the shared App Shell clipboard behavior.
+- When PNG copy is unavailable or fails, the shell tells the user to download it instead.
+- Copy the final link is the App Shell's action button (`<marin-actions context="section">`).
+- The page has the App Shell's page group (Share, Bookmark and Print) below the title.
 
 ## SVG export
 

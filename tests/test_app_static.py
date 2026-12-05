@@ -121,11 +121,11 @@ class MarinQrStaticTests(unittest.TestCase):
         self.assertNotIn("checked", background)
         self.assertEqual(background.get("aria-describedby"), "background-help")
         self.assertIn("Use this only on a light, plain background.", self.html)
-        self.assertIn('id="download-svg"', self.html)
+        self.assertIn('id="qr-image-actions" context="image" actions="copy download" copy="image" download="svg"', self.html)
         self.assertIn("Download SVG", self.html)
         self.assertIn('refs.transparentBackground.addEventListener("change"', self.app_js)
         self.assertIn('new Blob([svg], { type: "image/svg+xml;charset=utf-8" })', self.app_js)
-        self.assertIn('saveBlob(svgToBlob(), "marin-qr.svg")', self.app_js)
+        self.assertIn("svg: ready(svgToBlob)", self.app_js)
         self.assertIn("function toSvg(", self.safety_js)
         self.assertIn('data-background="${transparentBackground ? "transparent" : "white"}"',
                       self.safety_js)

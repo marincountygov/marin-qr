@@ -202,9 +202,6 @@
 
   function setExportActionsEnabled(enabled) {
     refs.downloadPng.disabled = !enabled;
-    refs.downloadSvg.disabled = !enabled;
-    refs.copyPng.disabled = !enabled;
-    refs.copyUrl.disabled = !enabled;
   }
 
   function exportsAreReady() {
@@ -740,7 +737,6 @@
     refs.canvasFrame.removeAttribute("data-transparent");
     refs.finalUrl.value = "";
     refs.finalUrl.textContent = "";
-    refs.copyUrl.dataset.copyValue = "";
     setExportActionsEnabled(false);
   }
 
@@ -875,7 +871,6 @@
       refs.canvas.dataset.finalUrl = finalUrl;
       refs.finalUrl.value = finalUrl;
       refs.finalUrl.textContent = finalUrl;
-      refs.copyUrl.dataset.copyValue = finalUrl;
       refs.previewEmpty.hidden = true;
       refs.previewReady.hidden = false;
     } finally {
@@ -945,52 +940,15 @@
     }
   }
 
-  async function downloadSvg() {
-    if (!state.finalUrl) return;
-    refs.downloadSvg.setAttribute("aria-busy", "true");
-    refs.downloadSvg.disabled = true;
-
-    try {
-      saveBlob(svgToBlob(), "marin-qr.svg");
-      announce("SVG downloaded.");
-    } catch (error) {
-      console.error(error);
-      announce("The SVG could not be downloaded. Try again.");
-    } finally {
-      refs.downloadSvg.removeAttribute("aria-busy");
-      refs.downloadSvg.disabled = !exportsAreReady();
-    }
-  }
-
-  async function copyPng() {
-    if (!state.finalUrl) return;
-
-    if (!window.isSecureContext || !navigator.clipboard?.write || !window.ClipboardItem) {
-      announce("This browser cannot copy the PNG. Use Download PNG.");
-      return;
-    }
-
-    if (window.ClipboardItem.supports && !window.ClipboardItem.supports("image/png")) {
-      announce("This browser cannot copy the PNG. Use Download PNG.");
-      return;
-    }
-
-    refs.copyPng.setAttribute("aria-busy", "true");
-    refs.copyPng.disabled = true;
-
-    try {
-      const pngPromise = canvasToBlob();
-      const item = new ClipboardItem({ "image/png": pngPromise });
-      // marin-shared-helpers: allow (copies an image; marinCopyRich and marinCopyText are for text)
-      await navigator.clipboard.write([item]);
-      announce("PNG copied.");
-    } catch (error) {
-      console.error(error);
-      announce("The PNG could not be copied. Use Download PNG.");
-    } finally {
-      refs.copyPng.removeAttribute("aria-busy");
-      refs.copyPng.disabled = !exportsAreReady();
-    }
+  // Copy image, Download SVG and Copy the final link are the shell's action buttons (<marin-actions>): they make these
+  // files and say what happened. Download PNG stays the one solid button.
+  function wireShellActions() {
+    const ready = (make) => () => {
+      if (!exportsAreReady()) throw Object.assign(new Error("QR code not ready"), { marinMessage: "Wait for the QR code to finish, then try again." });
+      return make();
+    };
+    window.marinActions(refs.imageActions, { formats: { image: ready(canvasToBlob), svg: ready(svgToBlob) } });
+    window.marinActions(refs.finalUrlActions, { formats: { text: ready(() => state.finalUrl) } });
   }
 
   function readFileAsDataUrl(file) {
@@ -1133,8 +1091,6 @@
     refs.imageInput.addEventListener("change", handleImageChoice);
     refs.removeImage.addEventListener("click", removeImage);
     refs.downloadPng.addEventListener("click", downloadPng);
-    refs.downloadSvg.addEventListener("click", downloadSvg);
-    refs.copyPng.addEventListener("click", copyPng);
   }
 
   function start() {
@@ -1164,9 +1120,8 @@
       canvas: byId("qr-canvas"),
       finalUrl: byId("final-url"),
       downloadPng: byId("download-png"),
-      downloadSvg: byId("download-svg"),
-      copyPng: byId("copy-png"),
-      copyUrl: byId("copy-url")
+      imageActions: byId("qr-image-actions"),
+      finalUrlActions: byId("final-url-actions")
     };
 
     const configReady = Array.isArray(window.MarinQrAuthorizedDomains)
@@ -1198,6 +1153,7 @@
       refs.destination.setAttribute("aria-describedby", "destination-mode destination-error");
     }
     bindEvents();
+    wireShellActions();
     addParameterRow(DEFAULT_PARAMETER_NAME);
     showEmpty("Add a web address to make a QR code.");
   }

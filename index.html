@@ -43,6 +43,7 @@
       <!-- Written here, not left to the shell (which hides its own): some messages show only in this line. -->
       <div id="app-status-message" role="status" aria-live="polite"></div>
       <section id="start" class="qr-workflow" data-tab-section="start" aria-labelledby="start-heading">
+        <marin-actions context="page"></marin-actions>
         <h2 id="start-heading" class="visually-hidden">Create a QR code</h2>
 
         <div class="qr-layout">
@@ -172,23 +173,12 @@
               <div class="qr-final-link">
                 <h4>Final link</h4>
                 <output id="final-url" for="destination-url"></output>
+                <marin-actions id="final-url-actions" context="section" actions="copy" copy="text" for="#final-url" item="the final link"></marin-actions>
               </div>
 
               <div class="app-actions qr-actions">
                 <button id="download-png" type="button" class="primary">Download PNG</button>
-                <div class="action-group" role="group" aria-label="Other ways to save">
-                  <button id="download-svg" type="button" class="action-button" data-icon="download">Download SVG</button>
-                  <button id="copy-png" type="button" class="action-button" data-icon="copy" aria-label="Copy PNG" title="Copy PNG"></button>
-                  <button
-                    id="copy-url"
-                    type="button"
-                    class="action-button"
-                    data-icon="link"
-                    data-copy-value=""
-                    data-copy-announce="Link copied"
-                    aria-label="Copy link"
-                    title="Copy link"></button>
-                </div>
+                <marin-actions id="qr-image-actions" context="image" actions="copy download" copy="image" download="svg" item="the QR code" file-name="marin-qr"></marin-actions>
               </div>
 
               <p class="app-help-text qr-scan-note">
@@ -231,7 +221,7 @@
             Marin QR has labeled fields, keyboard controls, clear error messages, and a text copy of each final link. The QR image is not the only way to read the link.
           </p>
           <p>
-            Some browsers cannot copy PNG images. Use Download PNG when Copy PNG does not work.
+            Some browsers cannot copy PNG images. Use Download PNG when Copy image does not work.
           </p>
         </template>
       </marin-app-info>
