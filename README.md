@@ -1,5 +1,7 @@
 # Marin QR
 
+Make a QR code for a County website
+
 Marin QR is a static MarinOS app that creates QR codes for approved Marin County links. The link, tracking values, optional center image, PNG, and SVG are processed only in the user's browser.
 
 - **Audience:** County of Marin staff
