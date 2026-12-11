@@ -502,3 +502,8 @@
     forced-color-adjust: none;
   }
 }
+
+/* Pico's gray is 4.11:1 here in dark mode. Marin UI 2.4.1 fixes it; remove this rule when this app has that release. */
+input[type="file"] {
+  color: var(--app-muted);
+}

@@ -3,6 +3,6 @@
 # Only binary wheels are needed; the deployed app has no Python dependencies.
 numpy==2.3.5
 opencv-python-headless==4.13.0.92
-playwright==1.57.0
+playwright==1.65.2
 # Requires the ZBar shared library (libzbar0 on Ubuntu).
 pyzbar==0.1.9
